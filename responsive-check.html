@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЛР №7 — проверка адаптивности MARIA.K</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 Arial,sans-serif;background:#f2e9e0;color:#392a21}
+header{padding:18px clamp(12px,3vw,30px);border-bottom:1px solid #cdb8a3;background:#fff9f2;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+h1{font-size:21px;margin:0;flex:1 1 180px}
+label{display:flex;align-items:center;gap:8px}
+select,button{font:inherit;color:inherit;background:#fff9f2;border:1px solid #ad8d70;border-radius:6px;padding:9px 12px;min-height:40px;max-width:100%}
+select:focus,button:focus{outline:2px solid #916d4c;outline-offset:2px}
+a{color:#68492f}
+main{padding:14px clamp(8px,2vw,24px)}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:9px}
+#status{font-variant-numeric:tabular-nums;margin:0}
+.window{overflow:auto;max-width:100%;padding:12px;background:#ded0c2;border:1px solid #c0aa95;border-radius:9px}
+#frame-wrapper{position:relative;margin:0 auto;background:#241a16;box-shadow:0 0 0 1px #685446}
+iframe{position:absolute;top:0;left:0;border:0;transform-origin:top left;background:#241a16}
+.help{margin:10px 0 0;font-size:13px;color:#654f3e}
+@media(max-width:600px){header{gap:8px}header label{width:100%;justify-content:space-between}header select{flex:1;min-width:0}.toolbar{gap:6px}main{padding-inline:6px}.window{padding:6px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Проверка адаптивности</h1>
+  <label>Экран
+    <select id="size">
+      <option value="320,568">Телефон 320 × 568</option>
+      <option value="375,667">Телефон 375 × 667</option>
+      <option value="390,844" selected>Телефон 390 × 844</option>
+      <option value="430,932">Телефон 430 × 932</option>
+      <option value="768,1024">Планшет 768 × 1024</option>
+      <option value="1032,1376">Планшет 1032 × 1376</option>
+      <option value="1024,768">Планшет горизонтально 1024 × 768</option>
+      <option value="844,390">Телефон горизонтально 844 × 390</option>
+      <option value="1280,720">Ноутбук 1280 × 720</option>
+      <option value="1366,768">Ноутбук 1366 × 768</option>
+      <option value="1920,1080">Монитор 1920 × 1080</option>
+    </select>
+  </label>
+  <label>Раздел
+    <select id="section">
+      <option value="home">Главная</option>
+      <option value="achievements">Достижения</option>
+      <option value="about">Мои проекты</option>
+      <option value="technologies">Технологии</option>
+      <option value="interior-studio">Дизайн-студия</option>
+      <option value="application">Заявка</option>
+      <option value="contacts">Контакты и подвал</option>
+    </select>
+  </label>
+  <a href="index.html">Открыть сайт отдельно</a>
+</header>
+<main>
+  <div class="toolbar">
+    <button id="mode" type="button" aria-pressed="true">Масштаб: по ширине окна</button>
+    <button id="reload" type="button">Обновить</button>
+    <p id="status" aria-live="polite"></p>
+  </div>
+  <div class="window" id="window"><div id="frame-wrapper"><iframe id="preview" title="Предпросмотр сайта MARIA.K" src="index.html#home"></iframe></div></div>
+  <p class="help">Окно предпросмотра имеет выбранные CSS-размеры, поэтому медиазапросы сайта реагируют на них. Можно прокручивать страницу и нажимать кнопки; инструмент не имитирует реальное устройство, браузер или сенсорное управление. Для проверки сенсорных жестов дополнительно используйте режим устройств в DevTools или настоящий телефон.</p>
+</main>
+<script>
+const size = document.querySelector('#size');
+const section = document.querySelector('#section');
+const frame = document.querySelector('#preview');
+const wrapper = document.querySelector('#frame-wrapper');
+const stage = document.querySelector('#window');
+const status = document.querySelector('#status');
+const mode = document.querySelector('#mode');
+let fit = true;
+function updateSize() {
+  const [w,h] = size.value.split(',').map(Number);
+  const available = Math.max(1,stage.clientWidth - 26);
+  const scale = fit ? Math.min(1,available / w) : 1;
+  frame.style.width = w + 'px';
+  frame.style.height = h + 'px';
+  frame.style.transform = 'scale(' + scale + ')';
+  wrapper.style.width = w * scale + 'px';
+  wrapper.style.height = h * scale + 'px';
+  status.textContent = w + ' × ' + h + ' CSS px · показ ' + Math.round(scale * 100) + '%';
+}
+function openSection(){ frame.src = 'index.html#' + section.value; }
+size.addEventListener('change',updateSize);
+section.addEventListener('change',openSection);
+mode.addEventListener('click',() => {
+  fit = !fit; mode.setAttribute('aria-pressed',String(fit));
+  mode.textContent = fit ? 'Масштаб: по ширине окна' : 'Масштаб: 100%';
+  updateSize();
+});
+document.querySelector('#reload').addEventListener('click',() => { frame.src = 'index.html?check=' + Date.now() + '#' + section.value; });
+window.addEventListener('resize',updateSize);
+updateSize();
+</script>
+</body>
+</html>
